@@ -107,10 +107,10 @@ bool InputNode::create_pipeline() {
 
     // Split each camera via tee into both compositors
     desc << "nvvideoconvert ! video/x-raw(memory:NVMM),format=NV12 ! tee name=t"
-         << index << " " << "t" << index
-         << ". ! queue leaky=downstream max-size-buffers=1 "
-         << "! compositor.sink_" << index << " " << "t" << index
-         << ". ! queue leaky=downstream max-size-buffers=1 "
+         << index << " "
+         << "t" << index << ". ! queue leaky=downstream max-size-buffers=1 "
+         << "! compositor.sink_" << index << " "
+         << "t" << index << ". ! queue leaky=downstream max-size-buffers=1 "
          << "! mosaic_compositor.sink_" << index << " ";
     source_map_.emplace(name, index);
     ++index;
@@ -118,14 +118,16 @@ bool InputNode::create_pipeline() {
 
   // Stream 1 – operator compositor: layout is set dynamically via video_cb
   desc << "nvcompositor name=compositor sink_0::alpha=0.0 ! "
-       << "nvvideoconvert ! " << "video/x-raw(memory:NVMM),width=" << W
-       << ",height=" << H << ",framerate=" << FPS << "/1,format=NV12 "
+       << "nvvideoconvert ! "
+       << "video/x-raw(memory:NVMM),width=" << W << ",height=" << H
+       << ",framerate=" << FPS << "/1,format=NV12 "
        << "! interpipesink name=input ";
 
   // Stream 2 – mosaic compositor: fixed grid layout set by set_mosaic_layout()
   desc << "nvcompositor name=mosaic_compositor sink_0::alpha=0.0 ! "
-       << "nvvideoconvert ! " << "video/x-raw(memory:NVMM),width=" << W
-       << ",height=" << H << ",framerate=" << FPS << "/1,format=NV12 "
+       << "nvvideoconvert ! "
+       << "video/x-raw(memory:NVMM),width=" << W << ",height=" << H
+       << ",framerate=" << FPS << "/1,format=NV12 "
        << "! interpipesink name=mosaic";
 
   RCLCPP_INFO(this->get_logger(), "Pipeline description: %s",

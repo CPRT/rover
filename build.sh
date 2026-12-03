@@ -30,10 +30,10 @@ if [[ "$1" == "--clean" ]]; then
 fi
 
 # Python format
-black . --exclude "src/third-party/|build|install|\.tox|dist"
+black . --extend-exclude "src/third-party/|build|install|\.tox|dist"
 
 # C++ format
-find ./src -path ./src/third-party -prune -o \
+find ./src -path ./src/third-party -prune grep -n -i "black\|format" build.sh-o \
     \( -name "*.h" -o -name "*.hpp" -o -name "*.cpp" \) -print \
   | xargs clang-format -i --Werror
 
