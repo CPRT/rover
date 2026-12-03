@@ -10,14 +10,14 @@ def generate_launch_description():
         get_package_share_directory('zed_wrapper'), 'launch', 'zed_camera.launch.py')
   onnx = os.path.join(get_package_share_directory('video_streaming'), 'config', 'hammer', 'hammer.onnx')
 
-    return LaunchDescription([
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(other),
-            launch_arguments={'camera_model': 'zed2i',
-                              'param_overrides': (
-                              f'object_detection.custom_onnx_file:={onnx};'
-                              )
-                              }.items(),
-        ),
-    ])
+  return LaunchDescription([
+      IncludeLaunchDescription(
+          PythonLaunchDescriptionSource(other),
+          launch_arguments={'camera_model': 'zed2i',
+                            'param_overrides': (
+                            f'object_detection.custom_onnx_file:={onnx};'
+                            )
+                            }.items(),
+      ),
+  ])
 
