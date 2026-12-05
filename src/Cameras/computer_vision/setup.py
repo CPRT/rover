@@ -15,6 +15,7 @@ setup(
             os.path.join("share", package_name, "launch"),
             glob(os.path.join("launch", "*launch.[pxy][yma]*")),
         ),
+        (os.path.join("share", package_name, "config"), glob("config/*")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -24,7 +25,8 @@ setup(
     license="TODO: License declaration",
     entry_points={
         "console_scripts": [
-            "zed_aruco_detector_node = computer_vision.zed_aruco_detector:main"
+            "zed_aruco_detector_node = computer_vision.zed_aruco_detector:main",
+            "rock_pick_detector_node = computer_vision.rock_pick_detector:main",
         ],
     },
 )
