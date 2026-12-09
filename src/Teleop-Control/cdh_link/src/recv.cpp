@@ -1,52 +1,42 @@
-#include <iomanip>
 #include <iostream>
 
+#include "cdh_link.hpp"
 #include "msgdefs.h"
-#include "packet.h"
 
 #include <arpa/inet.h>
-#include <sys/socket.h>
 
-#define PARSE_MSG(apidsel, msgtype)                                            \
-  case apidsel: {                                                              \
-    msgtype *msgtype##_msg = reinterpret_cast<msgtype *>(payload);             \
-    std::cout << "Seq: " << seq << " " << *msgtype##_msg << std::endl;         \
+#include <interfaces/msg/system_telemetry.hpp>
+
+void recv_link(uint8_t *payload, uint16_t len, cdh_link::PacketType type,
+               uint16_t apid, uint16_t seq) {
+  if (type != cdh_link::PacketType::TELEMETRY) {
+    std::cout << "Not telemetry" << std::endl;
+    return;
+  }
+  switch (apid) {
+  case APID_SYSINFOMSG: {
+    interfaces::msg::SystemTelemetry msg =
+        cdh_link::CdhLink::deserROS<interfaces::msg::SystemTelemetry>(payload,
+                                                                      len);
+
+    std::cout << "System Telem, seq=" << seq << ",len=" << len
+              << " CPU: " << msg.cpu_usage << "%, Mem: " << msg.mem_usage
+              << "%, GPU: " << msg.gpu_usage << "%, Core: " << msg.core_temp
+              << " C, Case: " << msg.case_temp << " C" << std::endl;
   } break;
 
+  default:
+    break;
+  }
+}
+
 int main(int argc, char *argv[]) {
-  int fd;
+  cdh_link::CdhLink link(rclcpp::get_logger("recv"), "Link 1", recv_link);
 
-  struct sockaddr_in si, other{};
-  si.sin_family = AF_INET;
-  si.sin_port = htons(1234);
-  si.sin_addr.s_addr = htonl(INADDR_ANY);
-
-  fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-  bind(fd, (struct sockaddr *)&si, sizeof(si));
-
+  link.open("127.0.0.1", 1235, 1234);
   while (true) {
-    uint8_t buf[1024];
-    unsigned int slen = sizeof(other);
-    int len = recvfrom(fd, buf, 1024, 0, (struct sockaddr *)&other, &slen);
-
-    PacketType type;
-    uint16_t apid, seq;
-    uint8_t payload[1024];
-    SpacePacket::decode(payload, buf, len, &type, &apid, &seq);
-
-    if (type != PacketType::TELEMETRY) {
-      std::cout << "Not telemetry" << std::endl;
-      continue;
-    }
-
-    switch (apid) {
-      PARSE_MSG(APID_DRIVESTATUSMSG, DriveStatusMsg)
-      PARSE_MSG(APID_NAVINFOMSG, NavInfoMsg)
-      PARSE_MSG(APID_SYSINFOMSG, SysInfoMsg)
-
-    default:
-      break;
-    }
+    link.sendHb();
+    usleep(1000000);
   }
 
   return 0;

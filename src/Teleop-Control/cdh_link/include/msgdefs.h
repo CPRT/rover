@@ -1,8 +1,9 @@
 #ifndef MSGDEFS_H
 #define MSGDEFS_H
 
-#include <ostream>
 #include <stdint.h>
+
+#include "interfaces/msg/system_telemetry.hpp"
 
 enum NavStatus : int8_t { NO_FIX = -1, FIX = 0 };
 enum ArmMode : uint8_t { OFF, IDLE, IK, JOG };
@@ -50,6 +51,14 @@ struct ArmStatusMsg {
 #define APID_DRIVESTATUSMSG 1
 #define APID_NAVINFOMSG 2
 #define APID_SYSINFOMSG 3
+#define APID_FLDRSTATUSMSG 4
+#define APID_FRDRSTATUSMSG 5
+#define APID_RLDRSTATUSMSG 6
+#define APID_RRDRSTATUSMSG 7
+#define APID_FLSWSTATUSMSG 8
+#define APID_FRSWSTATUSMSG 9
+#define APID_RLSWSTATUSMSG 10
+#define APID_RRSWSTATUSMSG 11
 
 struct HeartbeatCmd {
   uint8_t spare;
@@ -85,34 +94,5 @@ struct ArmSetModeCmd {
 #define APID_DRIVETHROTTLECMD 2
 #define APID_ARMJOGCMD 3
 #define APID_ARMSETMODECMD 4
-
-std::ostream &operator<<(std::ostream &os, const SysInfoMsg &msg) {
-  os << "CPU: " << (int)msg.cpu_usage << "% GPU: " << (int)msg.gpu_usage
-     << "% Mem: " << (int)msg.mem_usage << "% Core: " << (int)msg.core_temp
-     << " deg C";
-  return os;
-}
-
-std::ostream &operator<<(std::ostream &os, const NavInfoMsg &msg) {
-  os << "Lat: " << msg.latitude << " Long: " << msg.longitude
-     << " Alt: " << msg.altitude << " Head: " << msg.heading
-     << " Var: " << msg.variances[0] << ", " << msg.variances[1] << ", "
-     << msg.variances[2] << " Status: " << static_cast<int>(msg.status);
-  return os;
-}
-
-std::ostream &operator<<(std::ostream &os, const MotorStatus &msg) {
-  os << "Bus Voltage: " << msg.bus_voltage << " Current: " << msg.current
-     << " Position: " << msg.position << " Velocity: " << msg.velocity
-     << " Errors: " << msg.errors << std::endl;
-  return os;
-}
-
-std::ostream &operator<<(std::ostream &os, const DriveStatusMsg &msg) {
-  for (int i = 0; i < 8; i++) {
-    os << msg.motors[i];
-  }
-  return os;
-}
 
 #endif // MSGDEFS_H

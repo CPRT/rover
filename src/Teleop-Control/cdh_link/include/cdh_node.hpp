@@ -9,9 +9,8 @@
 #include "std_msgs/msg/float32.hpp"
 
 #include "cdh_link.hpp"
-#include "msgdefs.h"
-#include "packet.h"
 #include "link_manager.hpp"
+#include "msgdefs.h"
 
 namespace cdh_link {
 
@@ -19,10 +18,10 @@ class CdhNode : public rclcpp::Node {
 public:
   explicit CdhNode();
 
-  void recv_link1(uint8_t *payload, PacketType type, uint16_t apid,
-                  uint16_t seq);
-  void recv_link2(uint8_t *payload, PacketType type, uint16_t apid,
-                  uint16_t seq);
+  void recv_link1(uint8_t *payload, uint16_t len, PacketType type,
+                  uint16_t apid, uint16_t seq);
+  void recv_link2(uint8_t *payload, uint16_t len, PacketType type,
+                  uint16_t apid, uint16_t seq);
 
 private:
   void declareParameters();
@@ -35,11 +34,13 @@ private:
 
   rclcpp::Subscription<interfaces::msg::SystemTelemetry>::SharedPtr
       system_telemetry_sub_;
-  rclcpp::Subscription<ros_phoenix::msg::MotorStatus>::SharedPtr
-      drive_joint_subs_[8];
+  std::vector<rclcpp::Subscription<ros_phoenix::msg::MotorStatus>::SharedPtr>
+      drive_joint_subs_;
 
-  void processCmd(uint8_t *payload, uint16_t apid, uint16_t seq);
+  void processCmd(uint8_t *payload, uint16_t len, uint16_t apid, uint16_t seq);
   template <typename T> void sendTlm(TlmMsg<T> msg, uint16_t apid);
+  template <typename T>
+  void sendMsg(std::shared_ptr<T> msg, uint16_t apid, uint16_t seq);
 
   rclcpp::Publisher<sensor_msgs::msg::Joy>::SharedPtr joy_pub_;
   rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr throttle_pub_;
