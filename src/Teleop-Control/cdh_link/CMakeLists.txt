@@ -20,16 +20,19 @@ add_executable(${PROJECT_NAME}
 
 add_executable(recv src/recv.cpp)
 
-add_executable(joy_test src/joy_test.cpp)
-
 ament_target_dependencies(${PROJECT_NAME}
   rclcpp
   interfaces
   ros_phoenix
 )
 
+ament_target_dependencies(recv
+  rclcpp
+  interfaces
+)
+
 # Install Components
-install(TARGETS ${PROJECT_NAME} recv joy_test
+install(TARGETS ${PROJECT_NAME} recv
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME})
