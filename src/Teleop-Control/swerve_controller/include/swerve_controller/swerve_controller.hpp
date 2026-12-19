@@ -8,8 +8,8 @@
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
-#include "realtime_tools/realtime_box.hpp"
 #include "realtime_tools/realtime_publisher.hpp"
+#include "realtime_tools/realtime_thread_safe_box.hpp"
 
 #include "swerve_controller/axle.hpp"
 
@@ -204,7 +204,7 @@ private:
   nav_msgs::msg::Odometry odometry_message_;
 
   /// Thread-safe storage for latest received command
-  realtime_tools::RealtimeBox<geometry_msgs::msg::TwistStamped>
+  realtime_tools::RealtimeThreadSafeBox<geometry_msgs::msg::TwistStamped>
       received_velocity_msg_;
 
   // ---------------------------------------------------------------------------
