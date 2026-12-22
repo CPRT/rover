@@ -34,7 +34,6 @@ private:
     uint64_t sequence{0};
   };
   std::vector<std::string> joints_;
-  std::vector<double> lower_, upper_, max_velocity_;
   std::array<double, kNumJoints> positions_{};
   std::array<size_t, kNumJoints> command_indices_{}, state_indices_{};
   double timeout_{0.5};

@@ -8,9 +8,6 @@ using CallbackReturn = controller_interface::CallbackReturn;
 CallbackReturn GimbalController::on_init() {
   auto_declare<std::vector<std::string>>(
       "joints", {"gimbal_pan_joint", "gimbal_tilt_joint"});
-  auto_declare<std::vector<double>>("lower_limits", {-3.10, -3.75});
-  auto_declare<std::vector<double>>("upper_limits", {3.18, 2.53});
-  auto_declare<std::vector<double>>("max_velocity", {0.5, 0.5});
   auto_declare<double>("command_timeout", 0.5);
   return CallbackReturn::SUCCESS;
 }
@@ -28,24 +25,9 @@ GimbalController::state_interface_configuration() const {
 }
 CallbackReturn GimbalController::on_configure(const rclcpp_lifecycle::State &) {
   joints_ = get_node()->get_parameter("joints").as_string_array();
-  lower_ = get_node()->get_parameter("lower_limits").as_double_array();
-  upper_ = get_node()->get_parameter("upper_limits").as_double_array();
-  max_velocity_ = get_node()->get_parameter("max_velocity").as_double_array();
   timeout_ = get_node()->get_parameter("command_timeout").as_double();
-  if (joints_.size() != kNumJoints || lower_.size() != kNumJoints ||
-      upper_.size() != kNumJoints || max_velocity_.size() != kNumJoints ||
-      !std::isfinite(timeout_) || timeout_ <= 0)
+  if (joints_.size() != kNumJoints)
     return CallbackReturn::ERROR;
-  for (size_t i = 0; i < kNumJoints; ++i) {
-    if (joints_[i].empty() || !std::isfinite(lower_[i]) ||
-        !std::isfinite(upper_[i]) || !std::isfinite(max_velocity_[i]) ||
-        lower_[i] >= upper_[i] || lower_[i] > 0 || upper_[i] < 0 ||
-        max_velocity_[i] <= 0)
-      return CallbackReturn::ERROR;
-    for (size_t j = 0; j < i; ++j)
-      if (joints_[i] == joints_[j])
-        return CallbackReturn::ERROR;
-  }
   twist_sub_ = get_node()->create_subscription<geometry_msgs::msg::Twist>(
       "~/cmd_vel", rclcpp::QoS(1),
       [this](geometry_msgs::msg::Twist::ConstSharedPtr msg) {
@@ -91,9 +73,6 @@ CallbackReturn GimbalController::on_activate(const rclcpp_lifecycle::State &) {
     command_indices_[i] = std::distance(command_interfaces_.begin(), c);
     state_indices_[i] = std::distance(state_interfaces_.begin(), s);
     positions_[i] = s->get_value();
-    if (!std::isfinite(positions_[i]) || positions_[i] < lower_[i] ||
-        positions_[i] > upper_[i])
-      return CallbackReturn::ERROR;
   }
   for (size_t i = 0; i < kNumJoints; ++i)
     command_interfaces_[command_indices_[i]].set_value(positions_[i]);
@@ -125,16 +104,12 @@ GimbalController::update(const rclcpp::Time &, const rclcpp::Duration &period) {
                          .count();
   bool centered = true;
   for (size_t i = 0; i < kNumJoints; ++i) {
-    double delta = 0;
-    const double step = max_velocity_[i] * dt;
+    positions_[i] = state_interfaces_[state_indices_[i]].get_value();
     if (resetting)
-      delta = std::clamp(-positions_[i], -step, step);
+      positions_[i] = 0.0;
     else if (command.sequence > ignored_sequence_ && age >= 0 &&
              age <= timeout_)
-      delta =
-          std::clamp(command.velocity[i], -max_velocity_[i], max_velocity_[i]) *
-          dt;
-    positions_[i] = std::clamp(positions_[i] + delta, lower_[i], upper_[i]);
+      positions_[i] += command.velocity[i] * dt;
     command_interfaces_[command_indices_[i]].set_value(positions_[i]);
     centered = centered && std::abs(positions_[i]) < 1e-9;
   }

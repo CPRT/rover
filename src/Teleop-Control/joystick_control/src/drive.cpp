@@ -120,14 +120,11 @@ void drive::drive_control(std::shared_ptr<sensor_msgs::msg::Joy> joystickMsg) {
     pub_mast = true;
   }
   auto gimbal = geometry_msgs::msg::Twist();
-  if (!reset.data) {
-    const auto velocity = [this](double axis) {
-      return std::abs(axis) > kJoyDeadzone
-                 ? std::clamp(axis, -1.0, 1.0) * kGimbalSpeed
-                 : 0.0;
-    };
-    gimbal.angular.z = velocity(joystickMsg->axes[kServoXAxis]);
-    gimbal.angular.y = -velocity(joystickMsg->axes[kServoYAxis]);
+  if (std::abs(joystickMsg->axes[kServoYAxis]) > kJoyDeadzone) {
+    gimbal.angular.y = -joystickMsg->axes[kServoYAxis] * kGimbalSpeed;
+  }
+  if (std::abs(joystickMsg->axes[kServoXAxis]) > kJoyDeadzone) {
+    gimbal.angular.z = joystickMsg->axes[kServoXAxis] * kGimbalSpeed;
   }
   gimbal_pub_->publish(gimbal);
 

@@ -17,6 +17,8 @@ public:
 
 private:
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr twist_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr gimbal_pub_;
+  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr gimbal_reset_pub_;
   rclcpp::Publisher<std_msgs::msg::Float32>::SharedPtr servo_m_pub_;
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;
   rclcpp::Subscription<std_msgs::msg::Float32>::SharedPtr drive_throttle_sub_;
@@ -30,10 +32,6 @@ private:
   void declare_parameters();
   void load_parameters();
   void presets_cb(const interfaces::msg::VideoPresets::SharedPtr presets_msg);
-
-  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr gimbal_pub_;
-  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr gimbal_reset_pub_;
-  double kGimbalSpeed;
 
   // Parameters
   double kMaxLinear;
@@ -54,6 +52,7 @@ private:
   double kServoMax;
   double kJoyDeadzone;
   double kDefaultServoM;
+  double kGimbalSpeed;
 
   bool initialized_;
   double servo_mast_;

@@ -67,5 +67,44 @@
         <state_interface name="position"/>
       </joint>
     </ros2_control>
+
+    <ros2_control name="GimbalSystem" type="system">
+      <hardware>
+        <!-- <plugin>mock_components/GenericSystem</plugin> -->
+        <plugin>gimbal_control/MaestroSystem</plugin>
+        <param name="serial_port">/dev/serial/by-id/usb-Pololu_Corporation_Pololu_Mini_Maestro_12-Channel_USB_Servo_Controller_00460938-if00</param>
+        <param name="device_number">12</param>
+      </hardware>
+      <joint name="gimbal_pan_joint">
+        <param name="channel">1</param>
+        <param name="center">3.10</param>
+        <param name="range">6.2832</param>
+        <param name="min_us">350.0</param>
+        <param name="max_us">2500.0</param>
+        <param name="direction">1.0</param>
+        <command_interface name="position">
+          <param name="min">-3.10</param>
+          <param name="max">3.18</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+      <joint name="gimbal_tilt_joint">
+        <param name="channel">0</param>
+        <param name="center">3.75</param>
+        <param name="range">6.2832</param>
+        <param name="min_us">350.0</param>
+        <param name="max_us">2500.0</param>
+        <param name="direction">1.0</param>
+        <command_interface name="position">
+          <param name="min">-3.75</param>
+          <param name="max">2.53</param>
+        </command_interface>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+      </joint>
+    </ros2_control>
   </xacro:macro>
 </robot>

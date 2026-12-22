@@ -195,11 +195,10 @@ hardware_interface::return_type MaestroSystem::write(const rclcpp::Time &,
                                                      const rclcpp::Duration &) {
   if (!active_)
     return hardware_interface::return_type::OK;
-  for (size_t i = 0; i < servos_.size(); ++i)
-    if (!std::isfinite(commands_[i]) || commands_[i] < servos_[i].lower ||
-        commands_[i] > servos_[i].upper)
-      return hardware_interface::return_type::ERROR;
   for (size_t i = 0; i < servos_.size(); ++i) {
+    if (!std::isfinite(commands_[i]))
+      return hardware_interface::return_type::ERROR;
+    commands_[i] = std::clamp(commands_[i], servos_[i].lower, servos_[i].upper);
     if (commands_[i] == positions_[i])
       continue;
     if (!send_target(i, commands_[i])) {

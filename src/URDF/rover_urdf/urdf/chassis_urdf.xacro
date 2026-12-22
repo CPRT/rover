@@ -1122,6 +1122,55 @@
     <axis
       xyz="0 0 1" />
   </joint>
+
+  <!-- Camera gimbal -->
+  <!-- TODO: replace with measured gimbal mount pose relative to Frame. -->
+  <link name="gimbal_mount"/>
+  <joint name="gimbal_mount_joint" type="fixed">
+    <parent link="Frame"/>
+    <child link="gimbal_mount"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="gimbal_pan_link"/>
+  <joint name="gimbal_pan_joint" type="revolute">
+    <parent link="gimbal_mount"/>
+    <child link="gimbal_pan_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.10" upper="3.18" effort="1" velocity="0.5"/>
+  </joint>
+  <link name="gimbal_camera_link">
+    <visual>
+      <geometry>
+        <box size="0.02 0.04 0.04"/>
+      </geometry>
+      <material name="camera_black">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.02 0.04 0.04"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.000027" ixy="0" ixz="0" iyy="0.000017" iyz="0" izz="0.000017"/>
+    </inertial>
+  </link>
+  <joint name="gimbal_tilt_joint" type="revolute">
+    <parent link="gimbal_pan_link"/>
+    <child link="gimbal_camera_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.75" upper="2.53" effort="1" velocity="0.5"/>
+  </joint>
+  <link name="gimbal_camera_link_optical"/>
+  <joint name="gimbal_camera_link_optical_joint" type="fixed">
+    <parent link="gimbal_camera_link"/>
+    <child link="gimbal_camera_link_optical"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
   </xacro:macro>
 
 </robot>
